@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKER_IMAGE: ${{ secrets.DOCKER_USERNAME }}/orpailleur-pilot
+  DOCKER_IMAGE: ghcr.io/orpailleur-ai/orpailleur-pilot
   NEXT_PUBLIC_API_URL: ${{ secrets.PROD_API_URL }}
 
 jobs:
@@ -91,6 +91,9 @@ jobs:
         run: npx playwright test
 
   build-and-push:
+    permissions:
+      contents: read
+      packages: write
     needs: verify
     runs-on: ubuntu-latest
 
@@ -103,11 +106,14 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to Docker Hub
+      # GitHub Container Registry : le jeton automatique du workflow suffit (permission `packages: write` du job),
+      # aucun secret à créer ni à renouveler, et pas de quota de pulls anonymes comme sur Docker Hub.
+      - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Extract metadata
         id: meta
