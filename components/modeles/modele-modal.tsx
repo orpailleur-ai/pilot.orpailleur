@@ -7,9 +7,7 @@ import { Modal, ModalSection, FieldGrid } from '@/components/ui/modal'
 import { SelectField } from '@/components/ui/select-field'
 import { useT } from '@/lib/i18n'
 import { libelleScope } from '@/lib/i18n/scopes'
-import { modelesConnus, type Modele, type ModeleInput, type ScopeInfo } from '@/lib/modeles-client'
-
-const FOURNISSEURS = ['mistral', 'openai', 'anthropic', 'litellm', 'ollama']
+import { exemplesDe, FOURNISSEURS, modelesConnus, type Modele, type ModeleInput, type ScopeInfo } from '@/lib/modeles-client'
 
 /**
  * Formulaire de configuration d'un modèle IA, dans une modale.
@@ -63,6 +61,9 @@ export function ModeleModal({
       actif: initial?.actif ?? true,
     })
   }, [isOpen, initial, scopes])
+
+  // L'endpoint de vision (/v1/ocr) n'existe que chez Mistral.
+  const visionIncompatible = v['scope'] === 'ocr_vision' && v['provider'] !== 'mistral'
 
   const set = (k: string, val: unknown) => setV((p) => ({ ...p, [k]: val }))
 
@@ -136,10 +137,15 @@ export function ModeleModal({
                 value={String(v['model'])}
                 onChange={(val) => set('model', val)}
                 isRequired
-                placeholder="mistral-large-latest"
+                placeholder={exemplesDe(String(v['provider'])).modele}
                 width="100%"
               />
             </FieldGrid>
+            {visionIncompatible && (
+              <p role="alert" className="text-xs" style={{ color: 'var(--color-danger)' }}>
+                {t('ai_models_vision_mistral_only')}
+              </p>
+            )}
             {/* Un toucher remplit le nom : pas de faute de frappe sur un modèle. */}
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('ai_models_known')}>
               {modelesConnus(String(v['provider']), String(v['scope'])).map((m) => {
@@ -180,7 +186,7 @@ export function ModeleModal({
                 ? t('ai_models_key_locked')
                 : initial
                   ? t('ai_models_key_unchanged')
-                  : 'sk-…'
+                  : exemplesDe(String(v['provider'])).cle
             }
             type="password"
             autoComplete="new-password"
@@ -251,7 +257,7 @@ export function ModeleModal({
             variant="primary"
             type="submit"
             isLoading={enregistrement}
-            isDisabled={!chiffrement}
+            isDisabled={!chiffrement || visionIncompatible}
           />
         </div>
       </form>
@@ -305,7 +311,7 @@ function SelectFieldProvider({
       label={t('ai_models_provider')}
       value={value}
       onChange={onChange}
-      options={FOURNISSEURS.map((p) => ({ value: p, label: p }))}
+      options={[...FOURNISSEURS].map((p) => ({ value: p, label: p }))}
     />
   )
 }

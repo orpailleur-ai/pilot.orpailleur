@@ -141,19 +141,39 @@ export function defautDe(scope: string): string | null {
   return MODELES_PAR_DEFAUT[scope] ?? null
 }
 
+/** Les fournisseurs branchés côté API et service IA (pas de proxy intermédiaire). */
+export const FOURNISSEURS = ['mistral', 'openrouter'] as const
+
 /**
  * Modèles proposés d'un geste dans le formulaire, par fournisseur.
  *
- * Les noms du catalogue LiteLLM / Mistral (`*-latest`). Saisir « mistral-large »
- * à la main marche aussi (LiteLLM l'aliase), mais un nom tapé se trompe : la
- * puce évite la faute de frappe, et le champ reste libre pour tout autre nom.
- * Le modèle de vision (`ocr`) n'a de sens que pour le périmètre `ocr_vision`.
+ * Mistral : les noms du catalogue (`*-latest`). OpenRouter : `fournisseur/modele`,
+ * qui donne accès à OpenAI, Anthropic, Gemini… avec une seule clé. Un nom tapé
+ * se trompe : la puce évite la faute de frappe, et le champ reste libre pour
+ * tout autre nom. La vision (`ocr_vision`) n'existe que chez Mistral.
  */
 export function modelesConnus(provider: string, scope: string): string[] {
+  if (provider === 'openrouter') {
+    return scope === 'ocr_vision'
+      ? []
+      : [
+          'mistralai/mistral-large',
+          'anthropic/claude-sonnet-4.5',
+          'openai/gpt-4.1-mini',
+          'google/gemini-2.5-flash',
+        ]
+  }
   if (provider !== 'mistral') return []
   return scope === 'ocr_vision'
     ? ['mistral-ocr-latest']
     : ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest']
+}
+
+/** Exemple de nom de modèle et de clé, selon le fournisseur. */
+export function exemplesDe(provider: string): { modele: string; cle: string } {
+  return provider === 'openrouter'
+    ? { modele: 'mistralai/mistral-large', cle: 'sk-or-…' }
+    : { modele: 'mistral-large-latest', cle: 'sk-…' }
 }
 
 /**

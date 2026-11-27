@@ -598,6 +598,7 @@ export const en = {
   ai_models_saved_delay: 'Model saved — applied within 30 seconds',
   ai_models_nothing_changed: 'Nothing to save',
   ai_models_known: 'Suggested models',
+  ai_models_vision_mistral_only: 'OCR vision is only available with Mistral.',
   ai_models_saved: 'Configuration saved',
   ai_models_key_section: 'API key',
   ai_models_key_source_env: 'Environment variable',
